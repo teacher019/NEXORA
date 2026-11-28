@@ -1,0 +1,117 @@
+﻿{
+    "welcome":  "Welcome to NEXORA",
+    "tagline":  "Everything you need. One place.",
+    "description":  "Your everyday essentials are now in one place. Discover a better shopping experience with NEXORA.",
+    "explore":  "Explore NEXORA",
+    "categories":  {
+        "electronics":  "Electronics",
+        "fashion":  "Fashion",
+        "home":  "Home \u0026 Living",
+        "beauty":  "Beauty \u0026 Personal Care"
+    },
+    "footer": {
+        "tagline": "Your trusted destination for online shopping.",
+        "explore": "Explore",
+        "account": "Your Account",
+        "rights": "All rights reserved.",
+        "managedBy": "Managed by NEXORA Administration."
+    },
+    "navigation":  {
+                    "home":  "Home",
+                    "products":  "Products",
+                    "categories":  "Categories",
+                    "cart":  "Cart",
+                    "login":  "Login",
+                    "menu":  "Menu",
+                    "closeMenu":  "Close menu",
+                    "brandHome": "NEXORA Home",
+                    "mainNavigation": "Main navigation",
+                    "mobileNavigation": "Mobile navigation"
+                   },
+    "homepage":  {
+                     "eyebrow":  "Your Favorite Shopping Destination",
+                     "viewCategories":  "Browse Categories",
+                     "quality":  "Quality Products",
+                     "easyShopping":  "Easy Shopping",
+                     "shoppingDestination":  "Your Shopping Destination",
+                     "discover":  "Discover",
+                     "categoriesTitle":  "Shop by Category",
+                     "categoriesSubtitle":  "Explore our collections and find what you need.",
+                     "viewAll":  "View All",
+                     "exploreCategory":  "Explore Category",
+                     "handpicked":  "Handpicked for You",
+                     "featuredTitle":  "Featured Products",
+                     "featuredSubtitle":  "Discover some of our selected products.",
+                     "featuredBadge":  "Featured",
+                     "sampleRating":  "Demo rating",
+                     "viewProduct":  "View Product",
+                     "offerBadge":  "Special Offer",
+                     "offerTitle":  "Find Something You Love",
+                     "offerDescription":  "Explore new products and enjoy a better shopping experience with NEXORA.",
+                     "offerButton":  "Start Shopping",
+                     "deliveryTitle":  "Reliable Delivery",
+                     "deliveryText":  "Convenient delivery service",
+                     "paymentTitle":  "Secure Payment",
+                     "paymentText":  "Simple and secure payment options",
+                     "supportTitle":  "Customer Support",
+                     "supportText":  "We are here when you need us",
+
+    "products": {
+                    "headphones": "Wireless Headphones",
+                    "watch": "Classic Wrist Watch",
+                    "lamp": "Modern Table Lamp",
+                    "skincare": "Skincare Essentials"
+        },
+
+    "productCategories": {
+                    "electronics": "Electronics",
+                    "fashion": "Fashion",
+                    "home": "Home & Living",
+                    "beauty": "Beauty"
+        },
+
+                    "languageBangla": "Bengali",
+                    "languageEnglish": "English"
+                 },
+    "productsPage":  {
+                    "title":  "All Products",
+                    "subtitle":  "Discover products you\u0027ll love",
+                    "searchPlaceholder":  "Search products...",
+                    "allCategories":  "All Categories",
+                    "electronics":  "Electronics",
+                    "fashion":  "Fashion",
+                    "home":  "Home \u0026 Living",
+                    "beauty":  "Beauty \u0026 Personal Care",
+                    "sortLabel":  "Sort by",
+                    "sortDefault":  "Default",
+                    "sortPriceLow":  "Price: Low to High",
+                    "sortPriceHigh":  "Price: High to Low",
+                    "sortRating":  "Highest Rated",
+                    "productCount":  "products found",
+                    "noProducts":  "No products found",
+                    "noProductsText":  "Try a different search term or change your filters.",
+                    "clearFilters":  "Clear Filters",
+                    "addToCart":  "Add to Cart",
+                    "reviews":  "reviews",
+                    "demoNotice":  "These are demo products for display",
+                    "badgeBestSeller": "Best Seller",
+                    "badgePopular": "Popular",
+                    "badgeSale": "Sale",
+                    "badgeNew": "New",
+                    "wishlistLabel": "Add to wishlist",
+                    "viewDetails": "View product details"
+                     },
+    "productDetails": {
+                        "backToProducts": "Back to Products",
+                        "notFound": "Product Not Found",
+                        "notFoundText": "The product you are looking for could not be found.",
+                        "description": "Product Description",
+                        "features": "Product Features",
+                        "quantity": "Quantity",
+                        "increaseQuantity": "Increase quantity",
+                        "decreaseQuantity": "Decrease quantity",
+                        "comingSoon": "Add to Cart functionality is coming soon",
+                        "relatedProducts": "Related Products",
+                        "relatedProductsText": "Explore more products from this category"
+                    }
+}

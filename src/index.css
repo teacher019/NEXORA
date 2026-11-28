@@ -1,0 +1,37 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-nexora-green: #123B32;
+  --color-nexora-ivory: #F5F2E9;
+  --color-nexora-gold: #D99A39;
+  --color-nexora-charcoal: #242424;
+
+  --font-sans: "Inter", "Noto Sans Bengali", sans-serif;
+}
+
+:root {
+  font-family: "Inter", "Noto Sans Bengali", sans-serif;
+  color: #242424;
+  background: #F5F2E9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+}

@@ -1,0 +1,24 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-nexora-green: #123B32;
+  --color-nexora-ivory: #F5F2E9;
+  --color-nexora-gold: #D99A39;
+  --color-nexora-charcoal: #242424;
+
+  --font-sans: "Inter", "Noto Sans Bengali", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Inter", "Noto Sans Bengali", sans-serif;
+  background-color: #F5F2E9;
+  color: #242424;
+}

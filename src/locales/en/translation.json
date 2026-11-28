@@ -1,0 +1,289 @@
+{
+    "welcome": "Welcome to NEXORA",
+    "tagline": "Everything you need. One place.",
+    "description": "Your everyday essentials are now in one place. Discover a better shopping experience with NEXORA.",
+    "explore": "Explore NEXORA",
+    "categories": {
+        "electronics": "Electronics",
+        "fashion": "Fashion",
+        "home": "Home & Living",
+        "beauty": "Beauty & Personal Care"
+    },
+    "footer": {
+        "tagline": "Your trusted destination for online shopping.",
+        "explore": "Explore",
+        "account": "Your Account",
+        "rights": "All rights reserved.",
+        "managedBy": "Managed by NEXORA Administration."
+    },
+    "navigation": {
+        "home": "Home",
+        "products": "Products",
+        "categories": "Categories",
+        "cart": "Cart",
+        "login": "Login",
+        "menu": "Menu",
+        "closeMenu": "Close menu",
+        "brandHome": "NEXORA Home",
+        "mainNavigation": "Main navigation",
+        "mobileNavigation": "Mobile navigation",
+        "orders": "My Orders"
+    },
+    "homepage": {
+        "eyebrow": "Your Favorite Shopping Destination",
+        "viewCategories": "Browse Categories",
+        "quality": "Quality Products",
+        "easyShopping": "Easy Shopping",
+        "shoppingDestination": "Your Shopping Destination",
+        "discover": "Discover",
+        "categoriesTitle": "Shop by Category",
+        "categoriesSubtitle": "Explore our collections and find what you need.",
+        "viewAll": "View All",
+        "exploreCategory": "Explore Category",
+        "handpicked": "Handpicked for You",
+        "featuredTitle": "Featured Products",
+        "featuredSubtitle": "Discover some of our selected products.",
+        "featuredBadge": "Featured",
+        "sampleRating": "Demo rating",
+        "viewProduct": "View Product",
+        "offerBadge": "Special Offer",
+        "offerTitle": "Find Something You Love",
+        "offerDescription": "Explore new products and enjoy a better shopping experience with NEXORA.",
+        "offerButton": "Start Shopping",
+        "deliveryTitle": "Reliable Delivery",
+        "deliveryText": "Convenient delivery service",
+        "paymentTitle": "Secure Payment",
+        "paymentText": "Simple and secure payment options",
+        "supportTitle": "Customer Support",
+        "supportText": "We are here when you need us",
+        "products": {
+            "headphones": "Wireless Headphones",
+            "watch": "Classic Wrist Watch",
+            "lamp": "Modern Table Lamp",
+            "skincare": "Skincare Essentials"
+        },
+        "productCategories": {
+            "electronics": "Electronics",
+            "fashion": "Fashion",
+            "home": "Home & Living",
+            "beauty": "Beauty"
+        },
+        "languageBangla": "Bengali",
+        "languageEnglish": "English",
+        "languageSelector": "Language selector"
+    },
+    "productsPage": {
+        "title": "All Products",
+        "subtitle": "Discover products you'll love",
+        "searchPlaceholder": "Search products...",
+        "allCategories": "All Categories",
+        "electronics": "Electronics",
+        "fashion": "Fashion",
+        "home": "Home & Living",
+        "beauty": "Beauty & Personal Care",
+        "sortLabel": "Sort by",
+        "sortDefault": "Default",
+        "sortPriceLow": "Price: Low to High",
+        "sortPriceHigh": "Price: High to Low",
+        "sortRating": "Highest Rated",
+        "productCount": "products found",
+        "noProducts": "No products found",
+        "noProductsText": "Try a different search term or change your filters.",
+        "clearFilters": "Clear Filters",
+        "addToCart": "Add to Cart",
+        "reviews": "reviews",
+        "demoNotice": "These are demo products for display",
+        "badgeBestSeller": "Best Seller",
+        "badgePopular": "Popular",
+        "badgeSale": "Sale",
+        "badgeNew": "New",
+        "wishlistLabel": "Add to wishlist",
+        "viewDetails": "View product details",
+        "productNames": {
+            "1": "Wireless Bluetooth Headphones",
+            "2": "Smart Watch Series X",
+            "3": "Premium Casual Sneakers",
+            "4": "Classic Backpack",
+            "5": "Modern Table Lamp",
+            "6": "Minimal Ceramic Vase",
+            "7": "Skincare Essentials Set",
+            "8": "Premium Face Care"
+        },
+        "productCategories": {
+            "electronics": "Electronics",
+            "fashion": "Fashion",
+            "home": "Home & Living",
+            "beauty": "Beauty & Personal Care"
+        }
+    },
+    "productDetails": {
+        "backToProducts": "Back to Products",
+        "notFound": "Product Not Found",
+        "notFoundText": "The product you are looking for could not be found.",
+        "description": "Product Description",
+        "features": "Product Features",
+        "quantity": "Quantity",
+        "increaseQuantity": "Increase quantity",
+        "decreaseQuantity": "Decrease quantity",
+        "comingSoon": "Add to Cart functionality is coming soon",
+        "relatedProducts": "Related Products",
+        "relatedProductsText": "Explore more products from this category",
+        "productDescriptions": {
+            "1": "Enjoy clear sound and comfortable listening with these wireless Bluetooth headphones. Ideal for music, calls and everyday use.",
+            "2": "A modern smartwatch designed for everyday convenience. Track your daily activities while enjoying a stylish look.",
+            "3": "Upgrade your casual style with these versatile sneakers, designed for comfortable everyday wear.",
+            "4": "A practical classic backpack for carrying your everyday essentials to work, school or travel.",
+            "5": "Add a modern touch to your living space with this elegant table lamp, suitable for bedrooms and study areas.",
+            "6": "A minimal ceramic vase that adds a simple and elegant decorative touch to your home.",
+            "7": "A skincare essentials collection for a simple personal care routine. Check the product packaging for ingredients and usage instructions.",
+            "8": "A face care product for your personal skincare routine. Refer to the packaging for ingredients and directions."
+        },
+        "productFeatures": {
+            "1": [
+                "Wireless Bluetooth connectivity",
+                "Comfortable over-ear design",
+                "Clear audio quality",
+                "Suitable for everyday use"
+            ],
+            "2": [
+                "Modern smartwatch design",
+                "Daily activity tracking",
+                "Comfortable wrist strap",
+                "Suitable for everyday wear"
+            ],
+            "3": [
+                "Casual modern design",
+                "Comfortable fit",
+                "Versatile styling",
+                "Suitable for daily use"
+            ],
+            "4": [
+                "Classic everyday design",
+                "Spacious main compartment",
+                "Easy to carry",
+                "Suitable for work and travel"
+            ],
+            "5": [
+                "Modern decorative design",
+                "Suitable for desks and tables",
+                "Ideal for bedrooms and study areas",
+                "Compact design"
+            ],
+            "6": [
+                "Minimalist design",
+                "Ceramic appearance",
+                "Suitable for home decoration",
+                "Easy to style"
+            ],
+            "7": [
+                "Skincare essentials collection",
+                "Suitable for a daily care routine",
+                "Convenient product set",
+                "Check packaging for product details"
+            ],
+            "8": [
+                "Personal face care",
+                "Convenient everyday use",
+                "Part of a skincare routine",
+                "Check packaging for ingredients"
+            ]
+        }
+    },
+    "cartPage": {
+        "title": "Shopping Cart",
+        "items": "items",
+        "clearCart": "Clear Cart",
+        "empty": "Your cart is empty",
+        "shopNow": "Continue Shopping",
+        "decrease": "Decrease quantity",
+        "increase": "Increase quantity",
+        "remove": "Remove",
+        "summary": "Order Summary",
+        "subtotal": "Subtotal",
+        "total": "Total",
+        "checkout": "Proceed to Checkout",
+        "continueShopping": "Continue Shopping"
+    },
+    "placeholderPage": {
+        "categoriesTitle": "Categories",
+        "cartTitle": "Shopping Cart",
+        "loginTitle": "Login",
+        "adminTitle": "Admin Dashboard",
+        "notFoundTitle": "404 - Page Not Found",
+        "underDevelopment": "This page is under development.",
+        "backToHome": "Back to Home"
+    },
+    "checkoutPage": {
+        "title": "Checkout",
+        "customerInfo": "Customer Information",
+        "fullName": "Full Name",
+        "phone": "Phone Number",
+        "email": "Email Address",
+        "deliveryInfo": "Delivery Information",
+        "address": "Full Address",
+        "city": "City / District",
+        "postalCode": "Postal Code",
+        "paymentMethod": "Payment Method",
+        "cashOnDelivery": "Cash on Delivery",
+        "placeOrder": "Place Order",
+        "orderSummary": "Order Summary",
+        "total": "Total",
+        "backToCart": "Back to Cart",
+        "emptyCart": "Your cart is empty",
+        "shopNow": "Start Shopping",
+        "required": "This field is required",
+        "invalidPhone": "Please enter a valid phone number",
+        "invalidEmail": "Please enter a valid email address",
+        "validationSuccess": "Your information has been validated successfully.",
+        "invalidPostalCode": "Please enter a valid postal code"
+    },
+    "orderConfirmation": {
+        "title": "Your Order Has Been Placed Successfully!",
+        "message": "Thank you for shopping with NEXORA. We have received your order.",
+        "notFound": "Sorry, the requested order could not be found.",
+        "orderId": "Order ID",
+        "orderDate": "Order Date",
+        "status": "Order Status",
+        "pending": "Pending",
+        "customerDetails": "Customer Details",
+        "name": "Name",
+        "phone": "Phone Number",
+        "email": "Email",
+        "address": "Delivery Address",
+        "orderedItems": "Ordered Items",
+        "total": "Grand Total",
+        "paymentMethod": "Payment Method",
+        "cashOnDelivery": "Cash on Delivery",
+        "continueShopping": "Continue Shopping",
+        "backToHome": "Back to Home",
+        "trackingTitle": "Order Tracking",
+        "trackingDescription": "Track the current progress of your order.",
+        "cancelledMessage": "Your order has been cancelled.",
+        "steps": {
+            "pending": "Order received",
+            "processing": "Order is being prepared",
+            "shipped": "Order has been shipped",
+            "delivered": "Order has been delivered"
+        }
+    },
+    "myOrders": {
+        "title": "My Orders",
+        "description": "View your order history and details.",
+        "empty": "You have no orders yet",
+        "emptyDescription": "Explore our products and place your first order.",
+        "orderId": "Order ID",
+        "orderDate": "Order Date",
+        "status": "Status",
+        "total": "Total",
+        "items": "items",
+        "viewDetails": "View Details",
+        "continueShopping": "Continue Shopping",
+        "statuses": {
+            "pending": "Pending",
+            "processing": "Processing",
+            "shipped": "Shipped",
+            "delivered": "Delivered",
+            "cancelled": "Cancelled"
+        }
+    }
+}
