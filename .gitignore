@@ -40,3 +40,9 @@ Thumbs.db
 
 # Git history backup archive
 *.bundle
+
+# Local source backup files
+*.backup.jsx
+
+# Old settings backup containing an insecure development key
+backend/config/settings.before-api.py

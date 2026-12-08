@@ -1,33 +1,108 @@
-
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Minus, Plus, Star, ShoppingCart } from 'lucide-react'
+import {
+  ArrowLeft,
+  Minus,
+  Plus,
+  ShoppingCart,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useDispatch } from 'react-redux'
 import Container from '../components/common/Container'
-import products from '../features/products/productData'
 import ProductCard from '../components/common/ProductCard'
+import { addToCart } from '../features/cart/cartSlice'
+import {
+  getProductById,
+  getProducts,
+  getCategories,
+} from '../services/productService'
+import { mapProduct } from '../features/products/productAdapter'
 
 function formatPrice(price) {
-  return new Intl.NumberFormat('en-BD').format(price)
-}
-
-const badgeTranslationKeys = {
-  'Best Seller': 'badgeBestSeller',
-  Popular: 'badgePopular',
-  Sale: 'badgeSale',
-  New: 'badgeNew',
+  return new Intl.NumberFormat('en-BD').format(Number(price) || 0)
 }
 
 function ProductDetailsPage() {
   const { id } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const dispatch = useDispatch()
+
+  const [product, setProduct] = useState(null)
+  const [relatedProducts, setRelatedProducts] = useState([])
   const [quantity, setQuantity] = useState(1)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const product = products.find(
-    (item) => item.id === Number(id),
-  )
+  const isBangla = (
+    i18n.resolvedLanguage || i18n.language
+  ).startsWith('bn')
 
-  if (!product) {
+  useEffect(() => {
+    let isActive = true
+
+    const loadProduct = async () => {
+      try {
+        const [productData, categoryData] = await Promise.all([
+          getProductById(id),
+          getCategories(),
+        ])
+
+        if (!isActive) return
+
+        const categories = categoryData.results || categoryData
+        const mappedProduct = mapProduct(productData, categories)
+
+        setProduct(mappedProduct)
+        setError('')
+        setQuantity(1)
+
+        try {
+          const relatedData = await getProducts({
+            category__slug: mappedProduct.category,
+          })
+
+          if (!isActive) return
+
+          const relatedList = relatedData.results || relatedData
+
+          setRelatedProducts(
+            relatedList
+              .filter((item) => item.id !== mappedProduct.id)
+              .map((item) => mapProduct(item, categories))
+              .slice(0, 4),
+          )
+        } catch {
+          if (isActive) setRelatedProducts([])
+        }
+      } catch {
+        if (isActive) {
+          setError(
+            'Unable to load this product. It may not exist or may be unavailable.',
+          )
+        }
+      } finally {
+        if (isActive) setIsLoading(false)
+      }
+    }
+
+    loadProduct()
+
+    return () => {
+      isActive = false
+    }
+  }, [id])
+
+  const isCurrentProduct = product?.id === Number(id)
+
+  if (isLoading || (!isCurrentProduct && !error)) {
+    return (
+      <Container className="py-20 text-center text-gray-500">
+        {t('common.loading', { defaultValue: 'Loading product...' })}
+      </Container>
+    )
+  }
+
+  if (error || !isCurrentProduct) {
     return (
       <Container className="py-20 text-center">
         <h1 className="text-3xl font-bold text-nexora-green">
@@ -35,7 +110,7 @@ function ProductDetailsPage() {
         </h1>
 
         <p className="mt-3 text-gray-600">
-          {t('productDetails.notFoundText')}
+          {error || t('productDetails.notFoundText')}
         </p>
 
         <Link
@@ -49,50 +124,39 @@ function ProductDetailsPage() {
     )
   }
 
-  const productName = t(`productsPage.productNames.${product.id}`, {
-    defaultValue: product.name,
-  })
+  const productName = isBangla
+    ? product.nameBn || product.nameEn
+    : product.nameEn || product.nameBn
 
-  const productCategory = t(
-    `productsPage.productCategories.${product.category}`,
-    {
-      defaultValue: product.category,
-    },
-  )
+  const productCategory = isBangla
+    ? product.categoryNameBn || product.categoryNameEn
+    : product.categoryNameEn || product.categoryNameBn
 
-  const productDescription = t(
-    `productDetails.productDescriptions.${product.id}`,
-    {
-      defaultValue: product.description,
-    },
-  )
+  const productDescription = isBangla
+    ? product.descriptionBn || product.descriptionEn
+    : product.descriptionEn || product.descriptionBn
 
-  const productFeatures = t(
-    `productDetails.productFeatures.${product.id}`,
-    {
-      returnObjects: true,
-      defaultValue: product.features,
-    },
-  )
+  const discount =
+    product.originalPrice > product.price && product.originalPrice > 0
+      ? Math.round(
+          ((product.originalPrice - product.price) /
+            product.originalPrice) *
+            100,
+        )
+      : 0
 
-  const badgeKey = badgeTranslationKeys[product.badge]
+  const isOutOfStock = product.stockQuantity <= 0
 
-  const translatedBadge = badgeKey
-    ? t(`productsPage.${badgeKey}`, {
-        defaultValue: product.badge,
-      })
-    : product.badge
+  const handleAddToCart = () => {
+    if (isOutOfStock || quantity > product.stockQuantity) return
 
-  const relatedProducts = products.filter(
-    (item) =>
-      item.category === product.category &&
-      item.id !== product.id,
-  )
-
-  const discount = Math.round(
-    ((product.originalPrice - product.price) /
-      product.originalPrice) * 100,
-  )
+    dispatch(
+      addToCart({
+        ...product,
+        quantity,
+      }),
+    )
+  }
 
   return (
     <section className="min-h-screen py-10 sm:py-14">
@@ -107,17 +171,19 @@ function ProductDetailsPage() {
 
         <div className="grid gap-10 lg:grid-cols-2">
           {/* Product Image */}
-          <div className="relative overflow-hidden rounded-2xl bg-white">
-            <img
-              src={product.image}
-              alt={productName}
-              className="aspect-square w-full object-cover"
-            />
-
-            {product.badge && (
-              <span className="absolute left-5 top-5 rounded-full bg-nexora-green px-4 py-2 text-sm font-semibold text-white">
-                {translatedBadge}
-              </span>
+          <div className="relative overflow-hidden rounded-2xl bg-gray-100">
+            {product.image ? (
+              <img
+                src={product.image}
+                alt={productName}
+                className="aspect-square w-full object-cover"
+              />
+            ) : (
+              <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                <span className="text-3xl font-extrabold tracking-widest text-gray-400">
+                  NEXORA
+                </span>
+              </div>
             )}
 
             {discount > 0 && (
@@ -137,20 +203,6 @@ function ProductDetailsPage() {
               {productName}
             </h1>
 
-            {/* Rating */}
-            <div className="mt-4 flex items-center gap-2">
-              <Star
-                size={19}
-                className="fill-nexora-gold text-nexora-gold"
-              />
-
-              <span className="font-bold">{product.rating}</span>
-
-              <span className="text-sm text-gray-500">
-                ({product.reviews} {t('productsPage.reviews')})
-              </span>
-            </div>
-
             {/* Price */}
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               <span className="text-3xl font-extrabold text-nexora-green">
@@ -164,35 +216,38 @@ function ProductDetailsPage() {
               )}
             </div>
 
-            {/* Description */}
-            <div className="mt-7">
-              <h2 className="text-lg font-bold text-nexora-charcoal">
-                {t('productDetails.description')}
-              </h2>
+            {/* Stock Information */}
+            <p className={`mt-3 text-sm font-semibold ${
+              isOutOfStock ? 'text-red-600' : 'text-green-700'
+            }`}>
+              {isOutOfStock
+                ? t('productsPage.outOfStock', {
+                    defaultValue: 'Out of Stock',
+                  })
+                : isBangla
+                  ? `স্টকে আছে: ${product.stockQuantity} টি`
+                  : `In stock: ${product.stockQuantity}`}
+            </p>
 
-              <p className="mt-3 leading-7 text-gray-600">
-                {productDescription}
+            {/* SKU */}
+            {product.sku && (
+              <p className="mt-2 text-xs text-gray-500">
+                SKU: {product.sku}
               </p>
-            </div>
+            )}
 
-            {/* Features */}
-            <div className="mt-6">
-              <h2 className="text-lg font-bold text-nexora-charcoal">
-                {t('productDetails.features')}
-              </h2>
+            {/* Description */}
+            {productDescription && (
+              <div className="mt-7">
+                <h2 className="text-lg font-bold text-nexora-charcoal">
+                  {t('productDetails.description')}
+                </h2>
 
-              <ul className="mt-3 space-y-2">
-                {productFeatures.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-2 text-sm text-gray-600"
-                  >
-                    <span className="mt-1 text-nexora-gold">✓</span>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </div>
+                <p className="mt-3 leading-7 text-gray-600">
+                  {productDescription}
+                </p>
+              </div>
+            )}
 
             {/* Quantity Selector */}
             <div className="mt-8">
@@ -203,7 +258,7 @@ function ProductDetailsPage() {
               <div className="inline-flex items-center overflow-hidden rounded-xl border border-gray-200 bg-white">
                 <button
                   type="button"
-                  disabled={quantity <= 1}
+                  disabled={quantity <= 1 || isOutOfStock}
                   onClick={() =>
                     setQuantity((previous) =>
                       Math.max(1, previous - 1),
@@ -221,31 +276,40 @@ function ProductDetailsPage() {
 
                 <button
                   type="button"
+                  disabled={
+                    isOutOfStock ||
+                    quantity >= product.stockQuantity
+                  }
                   onClick={() =>
-                    setQuantity((previous) => previous + 1)
+                    setQuantity((previous) =>
+                      Math.min(
+                        product.stockQuantity,
+                        previous + 1,
+                      ),
+                    )
                   }
                   aria-label={t('productDetails.increaseQuantity')}
-                  className="p-3 text-nexora-green transition hover:bg-gray-100"
+                  className="p-3 text-nexora-green transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={18} />
                 </button>
               </div>
             </div>
 
-            {/* Add to Cart - UI Only */}
+            {/* Add to Cart */}
             <button
               type="button"
-              disabled
-              title={t('productDetails.comingSoon')}
-              className="mt-7 flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl bg-nexora-green px-6 py-4 font-bold text-white opacity-60"
+              onClick={handleAddToCart}
+              disabled={isOutOfStock}
+              className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-nexora-green px-6 py-4 font-bold text-white transition hover:bg-nexora-green/90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingCart size={20} />
-              {t('productsPage.addToCart')}
+              {isOutOfStock
+                ? t('productsPage.outOfStock', {
+                    defaultValue: 'Out of Stock',
+                  })
+                : t('productsPage.addToCart')}
             </button>
-
-            <p className="mt-3 text-center text-xs text-gray-500">
-              {t('productDetails.comingSoon')}
-            </p>
           </div>
         </div>
 
@@ -267,7 +331,7 @@ function ProductDetailsPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-              {relatedProducts.slice(0, 4).map((relatedProduct) => (
+              {relatedProducts.map((relatedProduct) => (
                 <ProductCard
                   key={relatedProduct.id}
                   product={relatedProduct}

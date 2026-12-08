@@ -1,5 +1,8 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { selectAccessToken } from '../features/auth/authSlice'
+import { useTranslation } from 'react-i18next'
 
-import { useMemo, useState } from 'react'
 import {
   Search,
   Filter,
@@ -15,7 +18,7 @@ import {
 import {
   getOrders,
   updateOrderStatus,
-} from '../utils/orderStorage'
+} from '../services/orderService'
 
 const statusOptions = [
   'pending',
@@ -34,61 +37,126 @@ const statusStyles = {
 }
 
 function AdminPage() {
-  const [orders, setOrders] = useState(() => getOrders())
+  const { t, i18n } = useTranslation()
+  const accessToken = useSelector(selectAccessToken)
+  const currentLanguage = i18n.language.startsWith('en') ? 'en' : 'bn'
+
+  const [orders, setOrders] = useState([])
   const [message, setMessage] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [isLoading, setIsLoading] = useState(Boolean(accessToken))
+  const [error, setError] = useState('')
+  const [updatingOrderId, setUpdatingOrderId] = useState(null)
 
+  // Fetch orders from backend
+  useEffect(() => {
+    let isMounted = true
+
+    async function fetchOrders() {
+      try {
+        setIsLoading(true)
+        setError('')
+
+        const data = await getOrders(accessToken)
+
+        if (isMounted) {
+          setOrders(
+            Array.isArray(data) ? data : data.results || [],
+          )
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.response?.data?.detail ||
+              t('adminOrders.loadFailed'),
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    if (accessToken) {
+      fetchOrders()
+    }
+
+    return () => {
+      isMounted = false
+    }
+  }, [accessToken, t])
+
+  // Dashboard summary statistics
+  
   const stats = useMemo(
     () => [
       {
-        title: 'Total Orders',
+        title: t('adminOrders.totalOrders'),
         value: orders.length,
         icon: ClipboardList,
         color: 'bg-blue-100 text-blue-600',
       },
       {
-        title: 'Pending',
+        title: t('adminOrders.pending'),
         value: orders.filter((order) => order.status === 'pending').length,
         icon: Clock,
         color: 'bg-yellow-100 text-yellow-600',
       },
       {
-        title: 'Processing',
+        title: t('adminOrders.processing'),
         value: orders.filter((order) => order.status === 'processing').length,
         icon: Package,
         color: 'bg-purple-100 text-purple-600',
       },
       {
-        title: 'Shipped',
+        title: t('adminOrders.shipped'),
         value: orders.filter((order) => order.status === 'shipped').length,
         icon: Truck,
         color: 'bg-indigo-100 text-indigo-600',
       },
       {
-        title: 'Delivered',
+        title: t('adminOrders.delivered'),
         value: orders.filter((order) => order.status === 'delivered').length,
         icon: CheckCircle,
         color: 'bg-green-100 text-green-600',
       },
       {
-        title: 'Cancelled',
+        title: t('adminOrders.cancelled'),
         value: orders.filter((order) => order.status === 'cancelled').length,
         icon: XCircle,
         color: 'bg-red-100 text-red-600',
       },
     ],
-    [orders],
+    [orders, t],
   )
 
-  function handleStatusChange(orderId, newStatus) {
-    const success = updateOrderStatus(orderId, newStatus)
+  // Update order status through backend API
+  async function handleStatusChange(orderId, newStatus) {
+    try {
+      setUpdatingOrderId(orderId)
+      setMessage('')
+      setError('')
 
-    if (success) {
-      setOrders(getOrders())
-      setMessage('Order status updated successfully.')
-    } else {
-      setMessage('Unable to update order status. Please try again.')
+      await updateOrderStatus(orderId, newStatus, accessToken)
+
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order.id === orderId
+            ? { ...order, status: newStatus }
+            : order,
+        ),
+      )
+
+      setMessage(t('adminOrders.updateSuccess'))
+    } catch (err) {
+      setMessage(
+        err.response?.data?.detail ||
+          t('adminOrders.updateFailed'),
+      )
+    } finally {
+      setUpdatingOrderId(null)
     }
   }
 
@@ -97,13 +165,17 @@ function AdminPage() {
     setStatusFilter('all')
   }
 
+  // Search and filter orders
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       const search = searchTerm.trim().toLowerCase()
 
-      const orderId = String(order.id || '').toLowerCase()
+      const orderId = String(
+        order.order_number || order.id || '',
+      ).toLowerCase()
+
       const customerName = String(
-        order.customer?.fullName || '',
+        order.full_name || '',
       ).toLowerCase()
 
       const matchesSearch =
@@ -131,11 +203,11 @@ function AdminPage() {
 
             <div>
               <h1 className="text-2xl font-bold text-nexora-charcoal sm:text-3xl">
-                Admin Dashboard
+                {t('adminDashboard.title')}
               </h1>
 
               <p className="mt-1 text-sm text-gray-500">
-                Manage NEXORA orders and monitor order progress.
+                {t('adminOrders.description')}
               </p>
             </div>
           </div>
@@ -149,7 +221,7 @@ function AdminPage() {
             return (
               <div
                 key={stat.title}
-               className="group rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-nexora-green/30 hover:shadow-lg sm:p-5"
+                className="group rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-nexora-green/30 hover:shadow-lg sm:p-5"
               >
                 <div className="flex items-center justify-between">
                   <div>
@@ -163,7 +235,7 @@ function AdminPage() {
                   </div>
 
                   <div
-                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 ${stat.color}`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 ${stat.color}`}
                   >
                     <Icon size={23} strokeWidth={2.2} />
                   </div>
@@ -177,9 +249,9 @@ function AdminPage() {
         <section className="mt-8 rounded-2xl border border-gray-200 bg-white shadow-sm">
 
           {/* Search & Filter */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-6">
 
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
 
               {/* Search Input */}
               <div className="relative w-full sm:max-w-md">
@@ -192,7 +264,7 @@ function AdminPage() {
                   type="text"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Search by order ID or customer name..."
+                  placeholder={t('adminOrders.searchPlaceholder')}
                   className="w-full rounded-xl border border-gray-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-nexora-green focus:ring-2 focus:ring-nexora-green/20"
                 />
               </div>
@@ -206,34 +278,36 @@ function AdminPage() {
                   onChange={(event) => setStatusFilter(event.target.value)}
                   className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-nexora-green focus:ring-2 focus:ring-nexora-green/20 sm:min-w-48"
                 >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="processing">Processing</option>
-                  <option value="shipped">Shipped</option>
-                  <option value="delivered">Delivered</option>
-                  <option value="cancelled">Cancelled</option>
+                
+                  <option value="all">{t('adminOrders.allStatuses')}</option>
+                  {statusOptions.map((status) => (
+                    <option key={status} value={status}>
+                      {t(`adminOrders.${status}`)}
+                    </option>
+                  ))}
+
                 </select>
               </div>
             </div>
 
             {/* Clear Filters */}
             {(searchTerm || statusFilter !== 'all') && (
-              <div className="flex justify-start">
-                <button
-                  type="button"
-                  onClick={handleClearFilters}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-nexora-green hover:text-nexora-green"
-                >
-                  Clear Filters
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-nexora-green hover:text-nexora-green"
+              >
+                {t('adminOrders.clearFilters')}
+              </button>
             )}
           </div>
 
           {/* Order Management Header */}
           <div className="border-b border-gray-200 p-5 sm:p-6">
             <h2 className="text-xl font-bold text-nexora-charcoal">
-              Order Management
+              <h2 className="text-xl font-bold text-nexora-charcoal">
+                {t('adminOrders.title')}
+              </h2>
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
@@ -251,23 +325,39 @@ function AdminPage() {
             </div>
           )}
 
-          {/* No Orders At All */}
-          {orders.length === 0 ? (
+          {/* Loading, Error, Empty and Orders States */}
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-nexora-green" />
+
+              <p className="mt-4 text-sm text-gray-500">
+                {t('adminOrders.loading')}
+              </p>
+            </div>
+          ) : !accessToken ? (
+            <div className="m-5 rounded-lg bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+              {t('adminOrders.authRequired')}
+            </div>
+          ) : error ? (
+            <div className="m-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          ) : orders.length === 0 ? (
+            /* No Orders At All */
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <div className="rounded-full bg-gray-100 p-4">
                 <ClipboardList size={32} className="text-gray-400" />
               </div>
 
               <h3 className="mt-4 text-lg font-semibold text-gray-700">
-                No Orders Found
+                {t('adminOrders.noOrders')}
               </h3>
 
               <p className="mt-2 text-sm text-gray-500">
-                Customer orders will appear here when available.
+                {t('adminOrders.noOrdersDescription')}
               </p>
             </div>
           ) : filteredOrders.length === 0 ? (
-
             /* No Search or Filter Results */
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <div className="rounded-full bg-gray-100 p-4">
@@ -275,11 +365,11 @@ function AdminPage() {
               </div>
 
               <h3 className="mt-4 text-lg font-semibold text-gray-700">
-                No Matching Orders
+               {t('adminOrders.noMatchingOrders')}
               </h3>
 
               <p className="mt-2 max-w-sm text-sm text-gray-500">
-                No orders match your search or selected status. Try changing your search or filter.
+               {t('adminOrders.noMatchingDescription')}
               </p>
 
               <button
@@ -290,40 +380,38 @@ function AdminPage() {
                 Clear Filters
               </button>
             </div>
-
           ) : (
-
             /* Orders Table */
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-left">
                 <thead className="bg-gray-100/80">
                   <tr>
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Order ID
+                      {t('adminOrders.orderId')}
                     </th>
 
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Customer
+                     {t('adminOrders.customer')}
                     </th>
 
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Date
+                      {t('adminOrders.date')}
                     </th>
 
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Items
+                      {t('adminOrders.items')}
                     </th>
 
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Total
+                      {t('adminOrders.total')}
                     </th>
 
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Status
+                      {t('adminOrders.status')}
                     </th>
 
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
-                      Update Status
+                      {t('adminOrders.updateStatus')}
                     </th>
                   </tr>
                 </thead>
@@ -340,17 +428,19 @@ function AdminPage() {
                         className="transition-colors duration-200 hover:bg-green-50/60"
                       >
                         <td className="px-5 py-4 text-sm font-medium text-nexora-green">
-                          {order.id}
+                          {order.order_number || order.id}
                         </td>
 
                         <td className="px-5 py-4 text-sm text-gray-700">
-                          {order.customer?.fullName || 'N/A'}
+                          {order.full_name || t('adminOrders.notAvailable')}
                         </td>
 
                         <td className="px-5 py-4 text-sm text-gray-600">
-                          {order.createdAt
-                            ? new Date(order.createdAt).toLocaleDateString()
-                            : 'N/A'}
+                          {order.created_at
+                            ? new Date(order.created_at).toLocaleDateString(
+                            currentLanguage === 'bn' ? 'bn-BD' : 'en-BD',
+                          )
+                            : t('adminOrders.notAvailable')}
                         </td>
 
                         <td className="px-5 py-4 text-sm text-gray-600">
@@ -358,9 +448,7 @@ function AdminPage() {
                         </td>
 
                         <td className="px-5 py-4 text-sm font-semibold text-gray-800">
-                          ৳{Number(
-                            order.total ?? order.subtotal ?? 0,
-                          ).toLocaleString('en-BD')}
+                          ৳{Number(order.total || 0).toLocaleString('en-BD')}
                         </td>
 
                         <td className="px-5 py-4">
@@ -377,15 +465,24 @@ function AdminPage() {
                             onChange={(event) =>
                               handleStatusChange(order.id, event.target.value)
                             }
-                            aria-label={`Update status for order ${order.id}`}
-                            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-nexora-green focus:ring-2 focus:ring-nexora-green/20"
+                            disabled={updatingOrderId === order.id}
+                            aria-label={`${t('adminOrders.updateStatus')} ${order.order_number || order.id}`}
+                            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-nexora-green focus:ring-2 focus:ring-nexora-green/20 disabled:cursor-not-allowed disabled:opacity-50"
                           >
+                            
                             {statusOptions.map((status) => (
                               <option key={status} value={status}>
-                                {status.charAt(0).toUpperCase() + status.slice(1)}
+                                {t(`adminOrders.${status}`)}
                               </option>
                             ))}
+
                           </select>
+
+                          {updatingOrderId === order.id && (
+                            <span className="ml-2 text-xs text-gray-500">
+                              {t('adminOrders.updating')}
+                            </span>
+                          )}
                         </td>
                       </tr>
                     )

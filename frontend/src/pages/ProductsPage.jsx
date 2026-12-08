@@ -1,17 +1,11 @@
-﻿import { useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import Container from '../components/common/Container'
 import ProductCard from '../components/common/ProductCard'
-import products from '../features/products/productData'
-
-const categoryOptions = [
-  { value: 'all', translationKey: 'allCategories' },
-  { value: 'electronics', translationKey: 'electronics' },
-  { value: 'fashion', translationKey: 'fashion' },
-  { value: 'home', translationKey: 'home' },
-  { value: 'beauty', translationKey: 'beauty' },
-]
+import { getProducts, getCategories } from '../services/productService'
+import { mapProduct } from '../features/products/productAdapter'
 
 function normalizeText(value) {
   return String(value ?? '').trim().toLowerCase()
@@ -19,58 +13,90 @@ function normalizeText(value) {
 
 function ProductsPage() {
   const { t, i18n } = useTranslation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedCategory = searchParams.get('category') || 'all'
+
+  const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortOption, setSortOption] = useState('default')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+
+ 
+
+  useEffect(() => {
+    let isActive = true
+
+    const fetchProducts = async () => {
+      setIsLoading(true)
+      setError('')
+
+      try {
+        const [productData, categoryData] = await Promise.all([
+          getProducts({
+            page: currentPage,
+            ...(selectedCategory !== 'all' && {
+              category__slug: selectedCategory,
+            }),
+          }),
+          getCategories(),
+        ])
+
+        if (!isActive) return
+
+        const categoryList = categoryData.results || categoryData
+        const productList = productData.results || productData
+
+        setCategories(categoryList)
+        setProducts(
+          productList.map((product) =>
+            mapProduct(product, categoryList),
+          ),
+        )
+        setTotalPages(
+          Math.max(1, Math.ceil(productData.count / 12)),
+        )
+        } catch {
+        if (isActive) {
+          setError(t('productsPage.loadError', {
+            defaultValue: 'Unable to load products. Please try again.',
+          }))
+        }
+        } finally {
+          if (isActive) {
+            setIsLoading(false)
+          }
+        }
+      }
+
+      fetchProducts()
+
+      return () => {
+        isActive = false
+      }
+    }, [currentPage, selectedCategory, t])
 
   const filteredProducts = useMemo(() => {
     const search = normalizeText(searchTerm)
 
-    // Search in both languages, regardless of the currently selected language.
-    const translateBn = i18n.getFixedT('bn')
-    const translateEn = i18n.getFixedT('en')
-
     const filtered = products.filter((product) => {
-      const productNameBn = translateBn(
-        `productsPage.productNames.${product.id}`,
-        { defaultValue: product.name },
-      )
-
-      const productNameEn = translateEn(
-        `productsPage.productNames.${product.id}`,
-        { defaultValue: product.name },
-      )
-
-      const categoryBn = translateBn(
-        `productsPage.productCategories.${product.category}`,
-        { defaultValue: product.category },
-      )
-
-      const categoryEn = translateEn(
-        `productsPage.productCategories.${product.category}`,
-        { defaultValue: product.category },
-      )
-
       const searchableValues = [
-        product.name,
-        product.category,
-        productNameBn,
-        productNameEn,
-        categoryBn,
-        categoryEn,
+        product.nameBn,
+        product.nameEn,
+        product.categoryNameBn,
+        product.categoryNameEn,
+        product.sku,
       ]
 
-      const matchesSearch =
-        search === '' ||
+      return (
+        !search ||
         searchableValues.some((value) =>
           normalizeText(value).includes(search),
         )
-
-      const matchesCategory =
-        selectedCategory === 'all' ||
-        product.category === selectedCategory
-
-      return matchesSearch && matchesCategory
+      )
     })
 
     switch (sortOption) {
@@ -81,28 +107,43 @@ function ProductsPage() {
         return filtered.sort((a, b) => b.price - a.price)
 
       case 'rating':
-        return filtered.sort((a, b) => b.rating - a.rating)
+        return filtered.sort(
+          (a, b) => (b.rating || 0) - (a.rating || 0),
+        )
 
       default:
         return filtered
     }
-  }, [searchTerm, selectedCategory, sortOption, i18n])
+  }, [products, searchTerm, sortOption])
 
-  const clearFilters = () => {
-    setSearchTerm('')
-    setSelectedCategory('all')
-    setSortOption('default')
-  }
+const clearFilters = () => {
+  setSearchTerm('')
+  setSearchParams({})
+  setSortOption('default')
+  setCurrentPage(1)
+}
 
   const hasActiveFilters =
     searchTerm !== '' ||
     selectedCategory !== 'all' ||
     sortOption !== 'default'
 
+const handleCategoryChange = (category) => {
+  const nextParams = new URLSearchParams(searchParams)
+
+  if (category === 'all') {
+    nextParams.delete('category')
+  } else {
+    nextParams.set('category', category)
+  }
+
+  setSearchParams(nextParams)
+  setCurrentPage(1)
+}
+
   return (
     <section className="min-h-screen py-10 sm:py-14">
       <Container>
-        {/* Page Heading */}
         <div className="mb-8">
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-nexora-gold">
             NEXORA STORE
@@ -117,7 +158,6 @@ function ProductsPage() {
           </p>
         </div>
 
-        {/* Search and Sorting */}
         <div className="mb-6 grid gap-4 md:grid-cols-[1fr_auto]">
           <div className="relative">
             <Search
@@ -154,35 +194,40 @@ function ProductsPage() {
               onChange={(event) => setSortOption(event.target.value)}
               className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-nexora-green md:w-56 md:flex-none"
             >
-              <option value="default">
-                {t('productsPage.sortDefault')}
-              </option>
-
-              <option value="price-low">
-                {t('productsPage.sortPriceLow')}
-              </option>
-
-              <option value="price-high">
-                {t('productsPage.sortPriceHigh')}
-              </option>
-
-              <option value="rating">
-                {t('productsPage.sortRating')}
-              </option>
+              <option value="default">{t('productsPage.sortDefault')}</option>
+              <option value="price-low">{t('productsPage.sortPriceLow')}</option>
+              <option value="price-high">{t('productsPage.sortPriceHigh')}</option>
+              <option value="rating">{t('productsPage.sortRating')}</option>
             </select>
           </div>
         </div>
 
-        {/* Category Filters */}
         <div className="mb-8 flex flex-wrap gap-2">
-          {categoryOptions.map((category) => {
-            const isSelected = selectedCategory === category.value
+          <button
+            type="button"
+            onClick={() => handleCategoryChange('all')}
+            aria-pressed={selectedCategory === 'all'}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+              selectedCategory === 'all'
+                ? 'border-nexora-green bg-nexora-green text-white'
+                : 'border-gray-200 bg-white text-gray-600 hover:border-nexora-green hover:text-nexora-green'
+            }`}
+          >
+            {t('productsPage.allCategories')}
+          </button>
+
+          {categories.map((category) => {
+            const isSelected = selectedCategory === category.slug
+            const categoryName =
+              i18n.language.startsWith('bn')
+                ? category.name_bn
+                : category.name_en
 
             return (
               <button
-                key={category.value}
+                key={category.id}
                 type="button"
-                onClick={() => setSelectedCategory(category.value)}
+                onClick={() => handleCategoryChange(category.slug)}
                 aria-pressed={isSelected}
                 className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                   isSelected
@@ -190,13 +235,12 @@ function ProductsPage() {
                     : 'border-gray-200 bg-white text-gray-600 hover:border-nexora-green hover:text-nexora-green'
                 }`}
               >
-                {t(`productsPage.${category.translationKey}`)}
+                {categoryName}
               </button>
             )
           })}
         </div>
 
-        {/* Results Count */}
         <div className="mb-5 flex items-center justify-between gap-3">
           <p className="text-sm text-gray-600">
             <span className="font-bold text-nexora-green">
@@ -217,15 +261,56 @@ function ProductsPage() {
           )}
         </div>
 
-        {/* Product Grid */}
-        {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+        {isLoading ? (
+          <div className="py-20 text-center text-gray-500">
+            {t('common.loading', { defaultValue: 'Loading products...' })}
           </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+            <p className="text-red-700">{error}</p>
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => page)}
+              className="mt-4 rounded-xl bg-nexora-green px-5 py-2 font-semibold text-white"
+            >
+              {t('common.retry', { defaultValue: 'Try again' })}
+            </button>
+          </div>
+        ) : filteredProducts.length > 0 ? (
+          <>
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="mt-10 flex items-center justify-center gap-4">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((page) => page - 1)}
+                  className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-nexora-green disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {t('common.previous', { defaultValue: 'Previous' })}
+                </button>
+
+                <span className="text-sm font-medium text-gray-600">
+                  {currentPage} / {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((page) => page + 1)}
+                  className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-nexora-green disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {t('common.next', { defaultValue: 'Next' })}
+                </button>
+              </div>
+            )}
+          </>
         ) : (
-          /* Empty State */
           <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white px-6 text-center">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-nexora-green/10 text-nexora-green">
               <Search size={28} />
@@ -248,11 +333,6 @@ function ProductsPage() {
             </button>
           </div>
         )}
-
-        {/* Demo Notice */}
-        <p className="mt-8 rounded-xl bg-nexora-green/5 px-4 py-3 text-center text-xs text-gray-500">
-          {t('productsPage.demoNotice')}
-        </p>
       </Container>
     </section>
   )
