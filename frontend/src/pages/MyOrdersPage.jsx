@@ -1,15 +1,67 @@
-
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getOrders } from '../utils/orderStorage'
+import { useSelector } from 'react-redux'
+import { getOrders as getLocalOrders } from '../utils/orderStorage'
+import { getOrders as getBackendOrders } from '../services/orderService'
 
 function MyOrdersPage() {
   const { t, i18n } = useTranslation()
-  const orders = getOrders()
+  const isAuthenticated = useSelector(
+    (state) => state.auth.isAuthenticated,
+  )
+  const accessToken = useSelector((state) => state.auth.accessToken)
+
+  const [backendOrders, setBackendOrders] = useState([])
+  const [request, setRequest] = useState({
+    loading: isAuthenticated,
+    error: false,
+  })
+
   const language = i18n.resolvedLanguage || 'bn'
 
+  useEffect(() => {
+    if (!isAuthenticated || !accessToken) {
+      return
+    }
+
+    let isMounted = true
+
+    const fetchOrders = async () => {
+      try {
+        const data = await getBackendOrders(accessToken)
+        const orders = Array.isArray(data) ? data : data.results || []
+
+        if (isMounted) {
+          setBackendOrders(
+            orders.map((order) => ({
+              ...order,
+              id: order.order_number,
+              createdAt: order.created_at,
+            })),
+          )
+          setRequest({ loading: false, error: false })
+        }
+      } catch {
+        if (isMounted) {
+          setRequest({ loading: false, error: true })
+        }
+      }
+    }
+
+    fetchOrders()
+
+    return () => {
+      isMounted = false
+    }
+  }, [isAuthenticated, accessToken])
+
+  const orders = isAuthenticated ? backendOrders : getLocalOrders()
+
   const formatPrice = (price) =>
-    new Intl.NumberFormat(language === 'bn' ? 'bn-BD' : 'en-BD').format(price)
+    new Intl.NumberFormat(language === 'bn' ? 'bn-BD' : 'en-BD').format(
+      Number(price) || 0,
+    )
 
   const formatDate = (date) =>
     new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-BD', {
@@ -34,7 +86,25 @@ function MyOrdersPage() {
           </p>
         </div>
 
-        {orders.length === 0 ? (
+        {request.loading && isAuthenticated ? (
+          <p className="py-8 text-center text-gray-600 dark:text-gray-400">
+            {t('myOrders.loading', {
+              defaultValue:
+                language === 'bn'
+                  ? 'অর্ডার লোড হচ্ছে...'
+                  : 'Loading orders...',
+            })}
+          </p>
+        ) : request.error && isAuthenticated ? (
+          <p className="py-8 text-center text-red-600">
+            {t('myOrders.loadError', {
+              defaultValue:
+                language === 'bn'
+                  ? 'অর্ডার লোড করা যায়নি। আবার চেষ্টা করুন।'
+                  : 'Could not load orders. Please try again.',
+            })}
+          </p>
+        ) : orders.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-700 dark:bg-gray-900">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
               {t('myOrders.empty')}

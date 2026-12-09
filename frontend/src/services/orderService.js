@@ -44,3 +44,11 @@ export const createOrder = async (orderData) => {
 
   return response.data
 }
+// Fetch a customer's order using its unique order number.
+export const getOrderByNumber = async (orderNumber) => {
+  const response = await apiClient.get(
+    `/orders/by-number/${encodeURIComponent(orderNumber)}/`,
+  )
+
+  return response.data
+}

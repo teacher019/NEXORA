@@ -37,6 +37,7 @@ function HomePage() {
   const [banners, setBanners] = useState([])
   const [bannerLoading, setBannerLoading] = useState(true)
   const [featuredProducts, setFeaturedProducts] = useState([])
+  const [imageErrors, setImageErrors] = useState({})
   const [featuredLoading, setFeaturedLoading] = useState(true)
   const [categories, setCategories] = useState([])
   const [categoriesLoading, setCategoriesLoading] = useState(true)
@@ -202,7 +203,7 @@ const bannerLink = activeBanner?.link_url || '/products'
 
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
-                to="/products"
+                to={bannerLink}
                 className="inline-flex items-center gap-3 rounded-lg bg-nexora-gold px-7 py-4 font-bold text-nexora-charcoal transition hover:bg-amber-400"
               >
                 {bannerButtonText || t('explore')}
@@ -231,49 +232,49 @@ const bannerLink = activeBanner?.link_url || '/products'
           </div>
 
           <div className="relative mx-auto w-full max-w-lg">
-            {activeBanner && !bannerLoading ? (
-  <div className="relative mx-auto w-full max-w-lg">
-    <div className="absolute -inset-5 rounded-full bg-nexora-gold/15 blur-3xl" />
+          {activeBanner && !bannerLoading ? (
+            <div className="relative mx-auto w-full max-w-lg">
+              <div className="absolute -inset-5 rounded-full bg-nexora-gold/15 blur-3xl" />
 
-    <img
-      src={bannerImage}
-      alt={bannerTitle || 'NEXORA Banner'}
-      className="relative aspect-5/4 w-full rounded-2xl object-cover shadow-2xl"
-    />
+                <img
+                  src={bannerImage}
+                  alt={bannerTitle || 'NEXORA Banner'}
+                  className="relative aspect-5/4 w-full rounded-2xl object-cover shadow-2xl"
+                />
 
-    <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 p-4 text-nexora-charcoal shadow-xl sm:left-8 sm:right-8">
-      <p className="text-lg font-extrabold text-nexora-green">
-        {bannerTitle}
-      </p>
+                <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 p-4 text-nexora-charcoal shadow-xl sm:left-8 sm:right-8">
+                  <p className="text-lg font-extrabold text-nexora-green">
+                    {bannerTitle}
+                  </p>
 
-      {bannerDescription && (
-        <p className="mt-1 text-sm text-gray-600">
-          {bannerDescription}
-        </p>
-      )}
+                  {bannerDescription && (
+                    <p className="mt-1 text-sm text-gray-600">
+                      {bannerDescription}
+                    </p>
+                  )}
 
-      {bannerButtonText && (
-        <Link
-          to="/products"
-          className="mt-3 inline-flex items-center gap-2 rounded-lg bg-nexora-gold px-5 py-2 font-bold text-nexora-charcoal"
-        >
-          {bannerButtonText}
-          <ArrowRight size={17} />
-        </Link>
-      )}
-    </div>
-  </div>
-) : (
-  <div className="relative mx-auto w-full max-w-lg">
-    <div className="absolute -inset-5 rounded-full bg-nexora-gold/15 blur-3xl" />
+                  {bannerButtonText && (
+                    <Link
+                      to={bannerLink}
+                      className="mt-3 inline-flex items-center gap-2 rounded-lg bg-nexora-gold px-5 py-2 font-bold text-nexora-charcoal"
+                    >
+                      {bannerButtonText}
+                      <ArrowRight size={17} />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ) : (
+            <div className="relative mx-auto w-full max-w-lg">
+              <div className="absolute -inset-5 rounded-full bg-nexora-gold/15 blur-3xl" />
 
-    <img
-      src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=1000&auto=format&fit=crop&q=85"
-      alt={t('homepage.shoppingDestination')}
-      className="relative aspect-5/4 w-full rounded-2xl object-cover shadow-2xl"
-    />
-  </div>
-)}
+                <img
+                  src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=1000&auto=format&fit=crop&q=85"
+                  alt={t('homepage.shoppingDestination')}
+                  className="relative aspect-5/4 w-full rounded-2xl object-cover shadow-2xl"
+                />
+              </div>
+            )}
 
             <div className="absolute -bottom-5 left-4 rounded-xl bg-white px-5 py-4 text-nexora-charcoal shadow-xl sm:left-8">
               <p className="text-xs font-medium text-gray-500">
@@ -316,54 +317,54 @@ const bannerLink = activeBanner?.link_url || '/products'
           </div>
 
          {categoriesLoading ? (
-  <p className="col-span-full py-10 text-center text-gray-500">
-    {t('common.loading')}
-  </p>
-) : categories.length === 0 ? (
-  <p className="col-span-full py-10 text-center text-gray-500">
-    {t('homepage.categoriesSubtitle')}
-  </p>
-) : (
-  <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-    {categories.map((category) => {
-      const CategoryIcon =
-        categoryIcons[category.slug] || Package
+          <p className="col-span-full py-10 text-center text-gray-500">
+            {t('common.loading')}
+          </p>
+        ) : categories.length === 0 ? (
+          <p className="col-span-full py-10 text-center text-gray-500">
+            {t('homepage.categoriesSubtitle')}
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {categories.map((category) => {
+              const CategoryIcon =
+              categoryIcons[category.slug] || Package
 
-      const categoryName = isBangla
-        ? category.name_bn
-        : category.name_en
+              const categoryName = isBangla
+              ? category.name_bn
+              : category.name_en
 
-      return (
-        <Link
-          key={category.id}
-          to={`/products?category=${encodeURIComponent(category.slug)}`}
-          className="group rounded-2xl border border-nexora-green/10 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-nexora-gold/50 hover:shadow-lg sm:p-8"
-        >
-          <div className="flex size-14 items-center justify-center overflow-hidden rounded-xl bg-nexora-green/10 text-nexora-green transition group-hover:bg-nexora-green group-hover:text-white">
-            {category.image ? (
-              <img
-                src={category.image}
-                alt={categoryName}
-                className="size-full object-cover"
-              />
-            ) : (
-              <CategoryIcon size={27} />
-            )}
-          </div>
+            return (
+              <Link
+                key={category.id}
+                to={`/products?category=${encodeURIComponent(category.slug)}`}
+                className="group rounded-2xl border border-nexora-green/10 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-nexora-gold/50 hover:shadow-lg sm:p-8"
+              >
+                <div className="flex size-14 items-center justify-center overflow-hidden rounded-xl bg-nexora-green/10 text-nexora-green transition group-hover:bg-nexora-green group-hover:text-white">
+                  {category.image ? (
+                    <img
+                      src={category.image}
+                      alt={categoryName}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <CategoryIcon size={27} />
+                  )}
+                </div>
 
-          <h3 className="mt-5 font-bold text-nexora-green">
-            {categoryName}
-          </h3>
+                <h3 className="mt-5 font-bold text-nexora-green">
+                  {categoryName}
+                </h3>
 
-          <span className="mt-2 inline-flex items-center gap-2 text-sm text-gray-500">
-            {t('homepage.exploreCategory')}
-            <ArrowRight size={15} />
-          </span>
-        </Link>
-      )
-    })}
-  </div>
-)}
+                <span className="mt-2 inline-flex items-center gap-2 text-sm text-gray-500">
+                  {t('homepage.exploreCategory')}
+                  <ArrowRight size={15} />
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      )}
         </Container>
       </section>
 
@@ -386,7 +387,7 @@ const bannerLink = activeBanner?.link_url || '/products'
             </div>
 
             <Link
-             to={bannerLink}
+             to="/products"
               className="inline-flex items-center gap-2 font-semibold text-nexora-green hover:text-nexora-gold"
             >
               {t('homepage.viewAll')}
@@ -404,14 +405,14 @@ const bannerLink = activeBanner?.link_url || '/products'
           ) : (
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-  {featuredProducts.map((product) => {
-    const productName = isBangla
-      ? product.name_bn
-      : product.name_en
+            {featuredProducts.map((product) => {
+              const productName = isBangla
+              ? product.name_bn
+              : product.name_en
 
-    const hasDiscount =
-      product.compare_at_price &&
-      Number(product.compare_at_price) > Number(product.price)
+              const hasDiscount =
+              product.compare_at_price &&
+              Number(product.compare_at_price) > Number(product.price)
 
     return (
       <article
@@ -419,13 +420,24 @@ const bannerLink = activeBanner?.link_url || '/products'
         className="group overflow-hidden rounded-2xl border border-gray-100 bg-nexora-ivory/50 transition hover:-translate-y-1 hover:shadow-xl"
       >
         <div className="relative overflow-hidden">
+          {product.image && !imageErrors[product.id] ? (
           <img
             src={product.image}
             alt={productName}
             loading="lazy"
+            onError={() =>
+              setImageErrors((prev) => ({
+                ...prev,
+                [product.id]: true,
+              }))
+            }
             className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105"
           />
-
+          ) : (
+          <div className="flex aspect-square w-full items-center justify-center bg-nexora-green/10 text-nexora-green">
+            <Package size={64} strokeWidth={1.5} />
+          </div>
+          )}
           <span className="absolute left-3 top-3 rounded-full bg-nexora-gold px-3 py-1 text-xs font-bold text-nexora-charcoal">
             {t('homepage.featuredBadge')}
           </span>
@@ -487,7 +499,7 @@ const bannerLink = activeBanner?.link_url || '/products'
               </p>
 
               <Link
-                to="/products"
+                to={bannerLink}
                 className="mt-8 inline-flex items-center gap-3 rounded-lg bg-nexora-gold px-7 py-4 font-bold text-nexora-charcoal transition hover:bg-amber-400"
               >
                 {t('homepage.offerButton')}

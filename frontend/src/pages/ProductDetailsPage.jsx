@@ -18,8 +18,10 @@ import {
 } from '../services/productService'
 import { mapProduct } from '../features/products/productAdapter'
 
-function formatPrice(price) {
-  return new Intl.NumberFormat('en-BD').format(Number(price) || 0)
+function formatPrice(price, isBangla) {
+  const locale = isBangla ? 'bn-BD' : 'en-BD'
+
+  return new Intl.NumberFormat(locale).format(Number(price) || 0)
 }
 
 function ProductDetailsPage() {
@@ -28,6 +30,7 @@ function ProductDetailsPage() {
   const dispatch = useDispatch()
 
   const [product, setProduct] = useState(null)
+  const [imageError, setImageError] = useState(false)
   const [relatedProducts, setRelatedProducts] = useState([])
   const [quantity, setQuantity] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
@@ -53,6 +56,7 @@ function ProductDetailsPage() {
         const mappedProduct = mapProduct(productData, categories)
 
         setProduct(mappedProduct)
+        setImageError(false)
         setError('')
         setQuantity(1)
 
@@ -172,19 +176,20 @@ function ProductDetailsPage() {
         <div className="grid gap-10 lg:grid-cols-2">
           {/* Product Image */}
           <div className="relative overflow-hidden rounded-2xl bg-gray-100">
-            {product.image ? (
+            {product.image && !imageError ? (
               <img
                 src={product.image}
                 alt={productName}
+                onError={() => setImageError(true)}
                 className="aspect-square w-full object-cover"
               />
             ) : (
-              <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                <span className="text-3xl font-extrabold tracking-widest text-gray-400">
-                  NEXORA
-                </span>
-              </div>
-            )}
+            <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+              <span className="text-3xl font-extrabold tracking-widest text-gray-400">
+                NEXORA
+              </span>
+            </div>
+          )}
 
             {discount > 0 && (
               <span className="absolute right-5 top-5 rounded-full bg-nexora-gold px-4 py-2 text-sm font-bold text-nexora-charcoal">
@@ -206,12 +211,12 @@ function ProductDetailsPage() {
             {/* Price */}
             <div className="mt-6 flex flex-wrap items-baseline gap-3">
               <span className="text-3xl font-extrabold text-nexora-green">
-                ৳{formatPrice(product.price)}
+                ৳{formatPrice(product.price, isBangla)}
               </span>
 
               {product.originalPrice > product.price && (
                 <span className="text-lg text-gray-400 line-through">
-                  ৳{formatPrice(product.originalPrice)}
+                  ৳{formatPrice(product.originalPrice, isBangla)}
                 </span>
               )}
             </div>

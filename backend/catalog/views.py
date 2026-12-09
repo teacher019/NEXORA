@@ -73,15 +73,15 @@ class BannerViewSet(viewsets.ModelViewSet):
     ordering = ["display_order", "-created_at"]
 
     def get_queryset(self):
-        queryset = Category.objects.all()
+        queryset = Banner.objects.all()
 
-    # Staff admins can view all categories,
-    # including inactive categories.
+        # Staff admins can view all banners,
+        # including inactive banners.
         if (
             self.request.user.is_authenticated
             and self.request.user.is_staff
         ):
             return queryset
 
-    # Public customers can only view active categories.
+        # Public customers can only view active banners.
         return queryset.filter(is_active=True)

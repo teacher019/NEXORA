@@ -3,6 +3,7 @@ import { createSlice } from '@reduxjs/toolkit'
 
 const CART_STORAGE_KEY = 'nexora-cart'
 
+
 function isValidCartItem(item) {
   return (
     item !== null &&
@@ -16,9 +17,17 @@ function isValidCartItem(item) {
     typeof item.quantity === 'number' &&
     Number.isInteger(item.quantity) &&
     item.quantity > 0 &&
-    typeof item.image === 'string'
+    typeof item.image === 'string' &&
+    (
+      item.stockQuantity === undefined ||
+      (
+        Number.isSafeInteger(item.stockQuantity) &&
+        item.stockQuantity >= 0
+      )
+    )
   )
 }
+
 
 function loadCart() {
   if (typeof window === 'undefined') {
@@ -52,6 +61,7 @@ const cartSlice = createSlice({
   name: 'cart',
   initialState,
   reducers: {
+
 addToCart: (state, action) => {
   const product = action.payload
 
@@ -61,9 +71,18 @@ addToCart: (state, action) => {
 
   const requestedQuantity = Number(product.quantity)
   const quantity =
-    Number.isInteger(requestedQuantity) && requestedQuantity > 0
+    Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0
       ? requestedQuantity
       : 1
+
+  const stockQuantity = Number(product.stockQuantity)
+
+  if (
+    !Number.isSafeInteger(stockQuantity) ||
+    stockQuantity <= 0
+  ) {
+    return
+  }
 
   const newItem = {
     id: product.id,
@@ -72,6 +91,7 @@ addToCart: (state, action) => {
     price: product.price,
     originalPrice: product.originalPrice,
     image: product.image,
+    stockQuantity,
     quantity,
   }
 
@@ -84,17 +104,25 @@ addToCart: (state, action) => {
   )
 
   if (existingItem) {
-    existingItem.quantity += quantity
+    existingItem.stockQuantity = stockQuantity
+    existingItem.quantity = Math.min(
+      existingItem.quantity + quantity,
+      stockQuantity,
+    )
   } else {
-    state.items.push(newItem)
+    state.items.push({
+      ...newItem,
+      quantity: Math.min(quantity, stockQuantity),
+    })
   }
 },
 
-    removeFromCart: (state, action) => {
-      state.items = state.items.filter(
-        (item) => item.id !== action.payload,
-      )
-    },
+removeFromCart: (state, action) => {
+  state.items = state.items.filter(
+    (item) => item.id !== action.payload,
+  )
+},
+
 
 updateQuantity: (state, action) => {
   const payload = action.payload
@@ -112,13 +140,18 @@ updateQuantity: (state, action) => {
   const item = state.items.find((product) => product.id === id)
 
   if (item) {
-    item.quantity = quantity
+    if (Number.isSafeInteger(item.stockQuantity)) {
+      item.quantity = Math.min(quantity, item.stockQuantity)
+    } else {
+      item.quantity = quantity
+    }
   }
 },
 
-    clearCart: (state) => {
-      state.items = []
-    },
+
+clearCart: (state) => {
+  state.items = []
+  },
   },
 })
 

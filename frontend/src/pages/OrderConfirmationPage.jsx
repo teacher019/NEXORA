@@ -1,11 +1,15 @@
+﻿import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getOrderById } from '../utils/orderStorage'
+import { useSelector } from 'react-redux'
+import { getOrderById as getLocalOrderById } from '../utils/orderStorage'
+import { getOrderByNumber } from '../services/orderService'
+import { getProductById } from '../services/productService'
 
 function formatPrice(price, language) {
   const locale = language === 'bn' ? 'bn-BD' : 'en-BD'
 
-  return new Intl.NumberFormat(locale).format(price)
+  return new Intl.NumberFormat(locale).format(Number(price) || 0)
 }
 
 function OrderConfirmationPage() {
@@ -13,7 +17,103 @@ function OrderConfirmationPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage || 'bn'
 
-  const order = getOrderById(orderId)
+  const isAuthenticated = useSelector(
+    (state) => state.auth.isAuthenticated,
+  )
+
+  const localOrder = getLocalOrderById(orderId)
+
+  const [backendOrder, setBackendOrder] = useState(null)
+  const [loading, setLoading] = useState(isAuthenticated)
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return
+    }
+
+    let isMounted = true
+
+    const fetchOrder = async () => {
+      try {
+        const data = await getOrderByNumber(orderId)
+        const savedItems = getLocalOrderById(orderId)?.items || []
+        const items = await Promise.all(
+          (data.items || []).map(async (item) => {
+            const localItem = savedItems.find(
+              (savedItem) =>
+                String(savedItem.id) === String(item.product),
+            )
+
+            let image = localItem?.image || ''
+
+            try {
+              const product = await getProductById(item.product)
+              image = product.image || image
+            } catch {
+              // Keep the locally saved image if product lookup fails.
+            }
+
+            return {
+              id: item.id,
+              name: item.product_name,
+              image,
+              price: Number(item.unit_price),
+              quantity: item.quantity,
+            }
+          }),
+        )
+
+        const mappedOrder = {
+          id: data.order_number,
+          createdAt: data.created_at,
+          status: data.status,
+          customer: {
+            fullName: data.full_name,
+            phone: data.phone,
+            email: data.email,
+          },
+          shippingAddress: {
+            address: data.address,
+            city: data.city,
+            postalCode: data.postal_code,
+          },
+          items,
+          subtotal: Number(data.subtotal),
+          paymentMethod: data.payment_method,
+        }
+
+        if (isMounted) {
+          setBackendOrder(mappedOrder)
+          setLoading(false)
+        }
+      } catch {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    fetchOrder()
+
+    return () => {
+      isMounted = false
+    }
+  }, [orderId, isAuthenticated])
+
+  const order =
+    isAuthenticated && backendOrder?.id === orderId
+      ? backendOrder
+      : localOrder
+
+  if (loading && !order) {
+    return (
+      <main className="mx-auto flex min-h-[60vh] max-w-3xl items-center justify-center px-4 text-center">
+        <p className="text-gray-600 dark:text-gray-400">
+          {language === 'bn' ? 'অর্ডার লোড হচ্ছে...' : 'Loading order...'}
+        </p>
+      </main>
+    )
+  }
 
   if (!order) {
     return (
@@ -84,12 +184,13 @@ function OrderConfirmationPage() {
             </span>
 
             <span className="rounded-full bg-yellow-100 px-3 py-1 text-sm font-semibold text-yellow-800">
-              {t(`myOrders.statuses.${order.status || 'pending'}`, { defaultValue: order.status || 'pending' })}
+              {t(`myOrders.statuses.${order.status || 'pending'}`, {
+                defaultValue: order.status || 'pending',
+              })}
             </span>
           </div>
         </div>
 
-        {/* Order Tracking */}
         <section className="mt-8 rounded-xl border border-gray-200 p-5 sm:p-6">
           <h2 className="text-xl font-bold text-nexora-charcoal">
             {t('orderConfirmation.trackingTitle')}
@@ -200,11 +301,20 @@ function OrderConfirmationPage() {
                 className="flex items-center justify-between gap-4 py-4"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="h-16 w-16 rounded-lg bg-gray-100 object-cover"
-                  />
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="h-16 w-16 rounded-lg bg-gray-100 object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400"
+                      aria-label={item.name}
+                    >
+                      NEXORA
+                    </div>
+                  )}
 
                   <div className="min-w-0">
                     <p className="font-semibold text-nexora-charcoal">

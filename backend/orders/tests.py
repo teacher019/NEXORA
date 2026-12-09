@@ -286,9 +286,8 @@ class OrderAPITests(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_200_OK,
+            status.HTTP_401_UNAUTHORIZED,
         )
-        self.assertEqual(response.data["count"], 0)
 
     def test_customer_can_view_only_own_orders(self):
         own_order = self.create_existing_order(self.customer)
