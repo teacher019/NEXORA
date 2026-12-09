@@ -48,6 +48,7 @@ function AdminPage() {
   const [isLoading, setIsLoading] = useState(Boolean(accessToken))
   const [error, setError] = useState('')
   const [updatingOrderId, setUpdatingOrderId] = useState(null)
+  const [selectedOrder, setSelectedOrder] = useState(null)
 
   // Fetch orders from backend
   useEffect(() => {
@@ -409,7 +410,9 @@ function AdminPage() {
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
                       {t('adminOrders.status')}
                     </th>
-
+                    <th className="px-5 py-4 text-sm font-semibold text-gray-600">
+                      {t('adminOrders.viewDetails')}
+                    </th>
                     <th className="px-5 py-4 text-sm font-semibold text-gray-600">
                       {t('adminOrders.updateStatus')}
                     </th>
@@ -458,7 +461,15 @@ function AdminPage() {
                             {currentStatus}
                           </span>
                         </td>
-
+                        <td className="px-5 py-4">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrder(order)}
+                            className="rounded-lg bg-nexora-green px-3 py-2 text-sm font-semibold text-white transition hover:bg-green-700"
+                          >
+                            {t('adminOrders.viewDetails')}
+                          </button>
+                        </td>
                         <td className="px-5 py-4">
                           <select
                             value={currentStatus}
@@ -492,6 +503,147 @@ function AdminPage() {
             </div>
           )}
         </section>
+      
+        {selectedOrder && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-details-title"
+          >
+            <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+              <div className="sticky top-0 flex items-center justify-between border-b bg-white p-5">
+                <div>
+                  <h2
+                    id="order-details-title"
+                    className="text-xl font-bold text-nexora-charcoal"
+                  >
+                    {t('adminOrders.viewDetails')}
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">
+                    {selectedOrder.order_number || selectedOrder.id}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+                >
+                  {t('adminOrders.close')}
+                </button>
+              </div>
+
+              <div className="space-y-6 p-5">
+                <section>
+                  <h3 className="mb-3 text-lg font-bold text-nexora-charcoal">
+                    {t('adminOrders.customerInformation')}
+                  </h3>
+
+                  <div className="grid gap-3 rounded-xl bg-gray-50 p-4 sm:grid-cols-2">
+                    <p>
+                      <span className="font-semibold">
+                        {t('adminOrders.fullName')}:
+                      </span>{' '}
+                      {selectedOrder.full_name || t('adminOrders.notAvailable')}
+                    </p>
+                    <p>
+                      <span className="font-semibold">
+                        {t('adminOrders.phone')}:
+                      </span>{' '}
+                      {selectedOrder.phone || t('adminOrders.notAvailable')}
+                    </p>
+                    <p>
+                      <span className="font-semibold">
+                        {t('adminOrders.email')}:
+                      </span>{' '}
+                      {selectedOrder.email || t('adminOrders.notAvailable')}
+                    </p>
+                    <p>
+                      <span className="font-semibold">
+                        {t('adminOrders.paymentMethod')}:
+                      </span>{' '}
+                      {selectedOrder.payment_method === 'cod'
+                        ? t('adminOrders.cod')
+                        : selectedOrder.payment_method || t('adminOrders.notAvailable')}
+                    </p>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="mb-3 text-lg font-bold text-nexora-charcoal">
+                    {t('adminOrders.shippingAddress')}
+                  </h3>
+
+                  <div className="rounded-xl bg-gray-50 p-4">
+                    <p>{selectedOrder.address || t('adminOrders.notAvailable')}</p>
+                    <p>
+                      {selectedOrder.city || ''}
+                      {selectedOrder.postal_code
+                        ? ` - ${selectedOrder.postal_code}`
+                        : ''}
+                    </p>
+                  </div>
+                </section>
+
+                <section>
+                  <h3 className="mb-3 text-lg font-bold text-nexora-charcoal">
+                    {t('adminOrders.orderItems')}
+                  </h3>
+
+                  <div className="overflow-x-auto rounded-xl border">
+                    <table className="w-full min-w-[600px] text-left">
+                      <thead className="bg-gray-100">
+                        <tr>
+                          <th className="p-3 text-sm">{t('adminOrders.product')}</th>
+                          <th className="p-3 text-sm">{t('adminOrders.sku')}</th>
+                          <th className="p-3 text-sm">{t('adminOrders.unitPrice')}</th>
+                          <th className="p-3 text-sm">{t('adminOrders.quantity')}</th>
+                          <th className="p-3 text-sm">{t('adminOrders.lineTotal')}</th>
+                        </tr>
+                      </thead>
+
+                      <tbody className="divide-y">
+                        {(selectedOrder.items || []).map((item) => (
+                          <tr key={item.id}>
+                            <td className="p-3 text-sm">
+                              {item.product_name}
+                            </td>
+                            <td className="p-3 text-sm">
+                              {item.sku || '-'}
+                            </td>
+                            <td className="p-3 text-sm">
+                              ৳{Number(item.unit_price || 0).toLocaleString('en-BD')}
+                            </td>
+                            <td className="p-3 text-sm">
+                              {item.quantity}
+                            </td>
+                            <td className="p-3 text-sm font-semibold">
+                              ৳{Number(item.line_total || 0).toLocaleString('en-BD')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <div className="space-y-2 border-t pt-4 text-right">
+                  <p className="text-gray-600">
+                    {t('adminOrders.subtotal')}:{' '}
+                    <span className="font-semibold text-gray-900">
+                      ৳{Number(selectedOrder.subtotal || 0).toLocaleString('en-BD')}
+                    </span>
+                  </p>
+                  <p className="text-lg font-bold text-nexora-green">
+                    {t('adminOrders.total')}:{' '}
+                    ৳{Number(selectedOrder.total || 0).toLocaleString('en-BD')}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

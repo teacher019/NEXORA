@@ -319,7 +319,7 @@
     "lastName": "নামের শেষ অংশ",
     "logout": "সাইন আউট"
   },
-     "adminDashboard": {
+  "adminDashboard": {
     "title": "অ্যাডমিন ড্যাশবোর্ড",
     "welcome": "NEXORA অ্যাডমিন ড্যাশবোর্ডে স্বাগতম",
     "description": "আপনার অনলাইন স্টোর পরিচালনা ও পর্যবেক্ষণ করুন।",
@@ -372,6 +372,24 @@
     "loadFailed": "অর্ডার লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
     "updateSuccess": "অর্ডারের স্ট্যাটাস সফলভাবে আপডেট হয়েছে।",
     "updateFailed": "অর্ডারের স্ট্যাটাস পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।",
+    "viewDetails": "বিস্তারিত দেখুন",
+      "close": "বন্ধ করুন",
+      "customerInformation": "গ্রাহকের তথ্য",
+      "fullName": "গ্রাহকের নাম",
+      "phone": "ফোন নম্বর",
+      "email": "ইমেইল",
+      "shippingAddress": "ডেলিভারি ঠিকানা",
+      "city": "শহর",
+      "postalCode": "পোস্টাল কোড",
+      "paymentMethod": "পেমেন্ট পদ্ধতি",
+      "orderItems": "অর্ডারের পণ্যসমূহ",
+      "product": "পণ্য",
+      "sku": "SKU",
+      "unitPrice": "একক মূল্য",
+      "quantity": "পরিমাণ",
+      "lineTotal": "মোট মূল্য",
+      "subtotal": "সর্বমোট",
+      "cod": "ক্যাশ অন ডেলিভারি",
     "notAvailable": "প্রযোজ্য নয়"
   },
 
