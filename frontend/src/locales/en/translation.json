@@ -390,7 +390,12 @@
       "lineTotal": "Line Total",
       "subtotal": "Subtotal",
       "cod": "Cash on Delivery",
-    "notAvailable": "N/A"
+      "printInvoice": "Print Invoice",
+      "invoiceTitle": "INVOICE",
+      "invoiceNumber": "Invoice Number",
+      "orderDate": "Order Date",
+      "thankYou": "Thank you for shopping with NEXORA!",
+      "notAvailable": "N/A"
   },
 
   "adminProducts": {

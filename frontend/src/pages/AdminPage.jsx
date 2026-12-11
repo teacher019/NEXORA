@@ -511,7 +511,7 @@ function AdminPage() {
             aria-modal="true"
             aria-labelledby="order-details-title"
           >
-            <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="invoice-print-area max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
               <div className="sticky top-0 flex items-center justify-between border-b bg-white p-5">
                 <div>
                   <h2
@@ -524,17 +524,67 @@ function AdminPage() {
                     {selectedOrder.order_number || selectedOrder.id}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const previousTitle = document.title
+
+                    document.title = `NEXORA-Invoice-${selectedOrder.order_number || selectedOrder.id}`
+
+                    window.addEventListener(
+                      'afterprint',
+                      () => {
+                        document.title = previousTitle
+                      },
+                      { once: true },
+                    )
+
+                    window.print()
+                  }}
+                  className="no-print rounded-lg bg-nexora-green px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
+                >
+                  {t('adminOrders.printInvoice')}
+                </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
-                  className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+                 className="no-print rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
                 >
                   {t('adminOrders.close')}
                 </button>
               </div>
 
               <div className="space-y-6 p-5">
+                                  <div className="invoice-only mb-6 border-b border-gray-300 pb-5">
+                    <h1 className="text-3xl font-extrabold tracking-wide text-nexora-green">
+                      NEXORA
+                    </h1>
+
+                    <h2 className="mt-3 text-xl font-bold text-gray-800">
+                      {t('adminOrders.invoiceTitle')}
+                    </h2>
+
+                    <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                      <p>
+                        <span className="font-semibold">
+                          {t('adminOrders.invoiceNumber')}:
+                        </span>{' '}
+                        {selectedOrder.order_number || selectedOrder.id}
+                      </p>
+
+                      <p>
+                        <span className="font-semibold">
+                          {t('adminOrders.orderDate')}:
+                        </span>{' '}
+                        {selectedOrder.created_at
+                          ? new Date(selectedOrder.created_at).toLocaleDateString(
+                              currentLanguage === 'bn' ? 'bn-BD' : 'en-BD',
+                            )
+                          : t('adminOrders.notAvailable')}
+                      </p>
+                    </div>
+                  </div>
                 <section>
                   <h3 className="mb-3 text-lg font-bold text-nexora-charcoal">
                     {t('adminOrders.customerInformation')}
@@ -639,6 +689,9 @@ function AdminPage() {
                     {t('adminOrders.total')}:{' '}
                     ৳{Number(selectedOrder.total || 0).toLocaleString('en-BD')}
                   </p>
+                  <div className="invoice-only mt-8 border-t pt-5 text-center text-sm text-gray-600">
+                    {t('adminOrders.thankYou')}
+                  </div>
                 </div>
               </div>
             </div>

@@ -390,8 +390,13 @@
       "lineTotal": "মোট মূল্য",
       "subtotal": "সর্বমোট",
       "cod": "ক্যাশ অন ডেলিভারি",
-    "notAvailable": "প্রযোজ্য নয়"
-  },
+      "printInvoice": "ইনভয়েস প্রিন্ট করুন",
+      "invoiceTitle": "ইনভয়েস",
+      "invoiceNumber": "ইনভয়েস নম্বর",
+      "orderDate": "অর্ডারের তারিখ",
+      "thankYou": "NEXORA থেকে কেনাকাটা করার জন্য ধন্যবাদ!",
+      "notAvailable": "প্রযোজ্য নয়"
+    },
 
   "adminProducts": {
     "title": "পণ্য ব্যবস্থাপনা",
